@@ -135,8 +135,8 @@ module People
                    'D.?M\.?D\.?'         # M.D.
                   ];
 
-      @last_name_p = "((;.+)|(((Mc|Mac|Des|Dell[ae]|Del|De La|De Los|Da|Di|Du|La|Le|Lo|St\.|Den|Von|Van|Von Der|Van De[nr]) )?([#{@nc}]+)))";
-      @mult_name_p = "((;.+)|(((Mc|Mac|Des|Dell[ae]|Del|De La|De Los|Da|Di|Du|La|Le|Lo|St\.|Den|Von|Van|Von Der|Van De[nr]) )?([#{@nc} ]+)))";
+      @last_name_p = "((;.+)|(((Mc|Mac|Des|Dell[ae]|Del|De La|De Los|Da|Di|Du|La|Le|Lo|St\.|Den|Von|Van|Von Der|Van De[nr]|'t) )?([#{@nc}]+)))";
+      @mult_name_p = "((;.+)|(((Mc|Mac|Des|Dell[ae]|Del|De La|De Los|Da|Di|Du|La|Le|Lo|St\.|Den|Von|Van|Von Der|Van De[nr]|'t) )?([#{@nc} ]+)))";
 
       @seen = 0
       @parsed = 0;
@@ -347,6 +347,11 @@ module People
 
       parsed = false
 
+      # A surname on its own, as in 't Hooft.
+      if !no_last_name && name.match( /^'t [#{@nc}]+$/i )
+        return [ true, 12, "", "", name ]
+      end
+
       # M ERICSON
       if name.match( /^([A-Za-z])\.? (#{last_name_p})$/i )
         first  = $1;
@@ -451,6 +456,8 @@ module People
       # Now uppercase first letter of every word. By checking on word boundaries,
       # we will account for apostrophes (D'Angelo) and hyphenated names
       fixed.gsub!( /\b(\w+)/ ) { |m| m.match( /^[ixv]$+/i ) ? m.upcase :  m.capitalize }
+
+      fixed.sub!( /^'T /, "'t " )
 
       # Name case Macs and Mcs
       # Exclude names with 1-2 letters after prefix like Mack, Macky, Mace
